@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { MeshDistortMaterial, Sphere, Environment, Stars } from "@react-three/drei";
+import { MeshDistortMaterial, Sphere, Stars } from "@react-three/drei";
 
 const mouse = { x: 0, y: 0 };
 const isMobile = window.innerWidth < 768;
