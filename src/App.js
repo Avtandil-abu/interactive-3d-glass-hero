@@ -40,6 +40,27 @@ function stopRipple() {
   animating = false;
 }
 
+// OPTIMIZED: Deep Space Cosmic Motion
+function MovingStars() {
+  const starsRef = useRef();
+
+  useFrame(() => {
+    if (!isMobile && starsRef.current) {
+      // ულამაზესი კოსმოსური როტაცია მაუსის ინერციით
+      const targetX = mouse.x * 0.8;
+      const targetY = mouse.y * 0.8;
+      starsRef.current.rotation.y += (targetX - starsRef.current.rotation.y) * 0.03;
+      starsRef.current.rotation.x += (-targetY - starsRef.current.rotation.x) * 0.03;
+    }
+  });
+
+  return (
+    <group ref={starsRef}>
+      <Stars radius={100} depth={50} count={1200} factor={6} saturation={0} fade speed={0.5} />
+    </group>
+  );
+}
+
 function GlassSphere() {
   const mesh = useRef();
   const innerMesh = useRef();
@@ -56,8 +77,8 @@ function GlassSphere() {
   useFrame((state, delta) => {
     const time = state.clock.elapsedTime;
 
-    mesh.current.rotation.x = time * 0.15;
-    mesh.current.rotation.y = time * 0.2;
+    mesh.current.rotation.x = time * 0.12;
+    mesh.current.rotation.y = time * 0.18;
 
     const targetX = isMobile ? 0 : mouse.x * 0.4;
     const targetY = isMobile ? 0 : mouse.y * 0.4;
@@ -66,14 +87,14 @@ function GlassSphere() {
 
     innerMesh.current.position.x = mesh.current.position.x;
     innerMesh.current.position.y = mesh.current.position.y;
-    innerMesh.current.rotation.z = -time * 0.3;
+    innerMesh.current.rotation.z = -time * 0.25;
 
     const distance = Math.sqrt(
       (mouse.x - mesh.current.position.x * 0.3) ** 2 +
       (mouse.y - mesh.current.position.y * 0.3) ** 2
     );
     const proximity = Math.max(0, 1 - distance);
-    const targetDistort = 0.2 + proximity * 0.4;
+    const targetDistort = 0.15 + proximity * 0.35;
 
     timer.current += delta;
 
@@ -104,7 +125,6 @@ function GlassSphere() {
 
   return (
     <>
-
       <Sphere ref={mesh} position={[0, 0, 1]} args={[isMobile ? 1.1 : 1.4, 64, 64]} castShadow>
         <MeshDistortMaterial
           color="#ffffff"
@@ -115,42 +135,15 @@ function GlassSphere() {
           clearcoatRoughness={0.05}
           ior={1.8}
           thickness={3.5}
-          distort={0.5}
+          distort={0.4}
           speed={1.5}
         />
       </Sphere>
 
-
       <Sphere ref={innerMesh} position={[0, 0, 0]} args={[isMobile ? 0.5 : 0.7, 32, 32]}>
-
-        <meshBasicMaterial
-          color="#ac13cb"
-          wireframe={true}
-        />
+        <meshBasicMaterial color="#ac13cb" wireframe={true} />
       </Sphere>
     </>
-  );
-}
-function ParallaxStars() {
-  const starsRef = useRef();
-
-  useFrame(() => {
-    if (!starsRef.current) return;
-    starsRef.current.rotation.x += (mouse.y * 0.05 - starsRef.current.rotation.x) * 0.05;
-    starsRef.current.rotation.y += (mouse.x * 0.05 - starsRef.current.rotation.y) * 0.05;
-  });
-
-  return (
-    <Stars
-      ref={starsRef}
-      radius={100}
-      depth={50}
-      count={900}
-      factor={6}
-      saturation={0}
-      fade
-      speed={0.8}
-    />
   );
 }
 
@@ -160,7 +153,6 @@ export default function App() {
       style={{
         width: "100vw",
         height: "100vh",
-
         background: "radial-gradient(circle at 20% 20%, rgba(160, 68, 255, 0.25) 0%, rgba(0,0,0,0) 30%), radial-gradient(circle at 80% 80%, rgba(255, 68, 153, 0.18) 0%, rgba(0,0,0,0) 30%), #050508",
         position: "relative",
         overflow: "hidden",
@@ -168,21 +160,16 @@ export default function App() {
       }}
       onMouseMove={(e) => {
         mouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
-        mouse.y = (e.clientY / window.innerHeight - 0.5) * 2;
+        mouse.y = -(e.clientY / window.innerHeight - 0.5) * 2; // Fixed Y axis calculation
       }}
       onMouseLeave={() => {
         mouse.x = 0;
         mouse.y = 0;
       }}
-      onTouchStart={(e) => {
-        const touch = e.touches[0];
-        mouse.x = (touch.clientX / window.innerWidth - 0.5) * 2;
-        mouse.y = (touch.clientY / window.innerHeight - 0.5) * 2;
-      }}
       onTouchMove={(e) => {
         const touch = e.touches[0];
         mouse.x = (touch.clientX / window.innerWidth - 0.5) * 2;
-        mouse.y = (touch.clientY / window.innerHeight - 0.5) * 2;
+        mouse.y = -(touch.clientY / window.innerHeight - 0.5) * 2;
       }}
       onTouchEnd={() => {
         mouse.x = 0;
@@ -212,16 +199,9 @@ export default function App() {
           width: 100%;
           text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
         }
-
         @media (max-width: 768px) {
-          .hero-title {
-            font-size: 2.2rem !important;
-            padding: 0 !important;
-          }
-          .hero-desc {
-            font-size: 0.95rem !important;
-            max-width: 100% !important;
-          }
+          .hero-title { font-size: 2.2rem !important; }
+          .hero-desc { font-size: 0.95rem !important; }
         }
       `}</style>
 
@@ -234,22 +214,19 @@ export default function App() {
         </defs>
       </svg>
 
-      <Canvas camera={{ position: [0, 0, 4], fov: 75 }} style={{ position: "absolute", top: 0, left: 0, zIndex: 1 }} gl={{ preserveDrawingBuffer: true }}>
+      {/* OPTIMIZED CANVAS ENGINE */}
+      <Canvas
+        camera={{ position: [0, 0, 4], fov: 75 }}
+        style={{ position: "absolute", top: 0, left: 0, zIndex: 1 }}
+        dpr={[1, 2]}
+        gl={{ powerPreference: "high-performance", antialias: true, preserveDrawingBuffer: true }}
+      >
         <ambientLight intensity={0.2} />
-
-
         <pointLight position={[20, 20, 10]} intensity={2.5} color="#ffffff" />
-
-
         <pointLight position={[-6, 3, 2]} intensity={4.5} color="#a044ff" />
-
-
         <pointLight position={[6, -3, 4]} intensity={5.0} color="#00d2ff" />
-
-
         <pointLight position={[0, 5, -5]} intensity={3.5} color="#ff007f" />
-
-        <ParallaxStars />
+        <MovingStars />
         <GlassSphere />
       </Canvas>
 
@@ -273,26 +250,23 @@ export default function App() {
         <h1 className="hero-title" onMouseEnter={startRipple} onMouseLeave={stopRipple}>
           Crystal Clarity
         </h1>
-
         <p className="hero-desc">
           Experience premium frosted glass aesthetic built completely with code and optimized for speed.
         </p>
-
-        <button
-          style={{
-            pointerEvents: "auto",
-            padding: "18px 28px",
-            fontSize: "1rem",
-            fontWeight: "600",
-            background: "transparent",
-            color: "#ffffff",
-            border: "1px solid rgba(255,255,255,0.3)",
-            borderRadius: "30px",
-            cursor: "pointer",
-            transition: "all 0.4s ease",
-            backdropFilter: "blur(10px)",
-            letterSpacing: "1px"
-          }}
+        <button style={{
+          pointerEvents: "auto",
+          padding: "18px 28px",
+          fontSize: "1rem",
+          fontWeight: "600",
+          background: "transparent",
+          color: "#ffffff",
+          border: "1px solid rgba(255,255,255,0.3)",
+          borderRadius: "30px",
+          cursor: "pointer",
+          transition: "all 0.4s ease",
+          backdropFilter: "blur(10px)",
+          letterSpacing: "1px"
+        }}
           onMouseEnter={(e) => {
             e.target.style.background = "rgba(255,255,255,0.1)";
             e.target.style.borderColor = "rgba(255,255,255,0.8)";
@@ -302,8 +276,7 @@ export default function App() {
             e.target.style.background = "transparent";
             e.target.style.borderColor = "rgba(255,255,255,0.3)";
             e.target.style.letterSpacing = "1px";
-          }}
-        >
+          }}>
           View Collection
         </button>
       </div>
